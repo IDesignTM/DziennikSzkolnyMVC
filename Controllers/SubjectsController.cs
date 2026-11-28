@@ -7,9 +7,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using DziennikSzkolnyMVC.Data;
 using DziennikSzkolnyMVC.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DziennikSzkolnyMVC.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class SubjectsController : Controller
     {
         private readonly ApplicationDbContext _context;
