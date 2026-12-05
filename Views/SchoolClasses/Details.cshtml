@@ -24,6 +24,60 @@
         </dd>
     </dl>
 </div>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <h5>Uczniowie (@Model.Students.Count)</h5>
+        @if (!Model.Students.Any())
+        {
+            <p class="text-muted">Brak przypisanych uczniów.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead>
+                <tr>
+                    <th>Imię i nazwisko</th>
+                    <th>Email</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td>@student.FirstName @student.LastName</td>
+                        <td>@student.Email</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        <a asp-action="ManageStudents" asp-route-id="@Model.Id">Zarządzaj uczniami</a>
+    </div>
+
+    <div class="col-md-6">
+        <h5>Przedmioty (@Model.Subjects.Count)</h5>
+        @if (!Model.Subjects.Any())
+        {
+            <p class="text-muted">Brak przypisanych przedmiotów.</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush mb-2">
+                @foreach (var subject in Model.Subjects)
+                {
+                    <li class="list-group-item px-0">@subject.Name</li>
+                }
+            </ul>
+        }
+        <a asp-action="ManageSubjects" asp-route-id="@Model.Id">Zarządzaj przedmiotami</a>
+    </div>
+</div>
+
+<hr />
+
 <div>
     <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
     <a asp-action="Index">Back to List</a>
