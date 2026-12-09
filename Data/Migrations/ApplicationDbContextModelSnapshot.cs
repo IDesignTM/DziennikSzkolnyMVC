@@ -17,6 +17,21 @@ namespace DziennikSzkolnyMVC.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.22");
 
+            modelBuilder.Entity("ApplicationUserSubject", b =>
+                {
+                    b.Property<int>("TaughtSubjectsId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TeachersId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("TaughtSubjectsId", "TeachersId");
+
+                    b.HasIndex("TeachersId");
+
+                    b.ToTable("ApplicationUserSubject");
+                });
+
             modelBuilder.Entity("DziennikSzkolnyMVC.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -150,7 +165,12 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("TutorId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TutorId");
 
                     b.ToTable("SchoolClasses");
                 });
@@ -317,6 +337,21 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                     b.ToTable("SchoolClassSubject");
                 });
 
+            modelBuilder.Entity("ApplicationUserSubject", b =>
+                {
+                    b.HasOne("DziennikSzkolnyMVC.Models.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("TaughtSubjectsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DziennikSzkolnyMVC.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("TeachersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DziennikSzkolnyMVC.Models.ApplicationUser", b =>
                 {
                     b.HasOne("DziennikSzkolnyMVC.Models.SchoolClass", "SchoolClass")
@@ -351,6 +386,16 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                     b.Navigation("Subject");
 
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("DziennikSzkolnyMVC.Models.SchoolClass", b =>
+                {
+                    b.HasOne("DziennikSzkolnyMVC.Models.ApplicationUser", "Tutor")
+                        .WithMany()
+                        .HasForeignKey("TutorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Tutor");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -6,6 +6,11 @@
 
 <h1>Mój profil</h1>
 
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Edit">

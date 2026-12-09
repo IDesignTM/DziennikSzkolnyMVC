@@ -1,0 +1,17 @@
+@model DziennikSzkolnyMVC.Models.SchoolClass
+
+@{
+    ViewData["Title"] = "Wychowawca";
+}
+
+<h2>Wychowawca klasy @Model.Name</h2>
+
+
+<form asp-action="SetTutor" method="post">
+    <input type="hidden" name="classId" value="@Model.Id"/>
+    <select name="tutorId" class="form-select mb-3" asp-for="TutorId" asp-items="@((List<SelectListItem>)ViewBag.Teachers)">
+        <option value="">-- brak --</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Zapisz</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Anuluj</a>
+</form>

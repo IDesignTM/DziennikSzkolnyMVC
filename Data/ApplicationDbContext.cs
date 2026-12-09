@@ -30,5 +30,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(g => g.TeacherId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ApplicationUser>()
+            .HasOne(sc => sc.SchoolClass)
+            .WithMany(s => s.Students)
+            .HasForeignKey(sc => sc.SchoolClassId);
+
+        modelBuilder.Entity<SchoolClass>()
+            .HasOne(t => t.Tutor)
+            .WithMany()
+            .HasForeignKey(t => t.TutorId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

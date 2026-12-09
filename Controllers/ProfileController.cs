@@ -58,6 +58,8 @@ public class ProfileController : Controller
             }
             return View(model);
         }
+
+        TempData["Message"] = "Zapisano zmiany";
         
         return RedirectToAction(nameof(Edit));
     }

@@ -1,3 +1,4 @@
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @model DziennikSzkolnyMVC.Models.Subject
 
 @{
@@ -18,6 +19,27 @@
         </dd>
     </dl>
 </div>
+
+<h4>Nauczyciele</h4>
+@foreach (var teacher in Model.Teachers)
+{
+    <form asp-action="RemoveTeacher" method="post">
+        <input type="hidden" name="subjectId" value="@Model.Id" />
+        <input type="hidden" name="teacherId" value="@teacher.Id" />
+        @teacher.FirstName @teacher.LastName
+        <button type="submit" class="btn btn-sm btn-outline-danger">Usuń</button>
+    </form>
+    
+    <form asp-action="AddTeacher" method="post">
+        <input type="hidden" name="subjectId" value="@Model.Id" />
+        <select name="teacherId" class="form-select mb-2" asp-items="@((List<SelectListItem>)ViewBag.Teachers)">
+            <option value="">--- wybierz nauczyciela ---</option>
+        </select>
+        @teacher.FirstName @teacher.LastName
+        <button type="submit" class="btn btn-success">Dodaj</button>
+    </form>
+}
+
 <div>
     <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
     <a asp-action="Index">Back to List</a>

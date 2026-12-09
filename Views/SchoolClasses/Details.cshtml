@@ -1,3 +1,4 @@
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @model DziennikSzkolnyMVC.Models.SchoolClass
 
 @{
@@ -24,6 +25,12 @@
         </dd>
     </dl>
 </div>
+
+<p>
+    <strong>Wychowawca: </strong>
+    @(Model.Tutor == null ? "brak" : $"{Model.Tutor.FirstName} {Model.Tutor.LastName}")
+    <a asp-action="ManageTutor" asp-route-id="@Model.Id" class="ms-2">Zmień</a>
+</p>
 
 <hr />
 

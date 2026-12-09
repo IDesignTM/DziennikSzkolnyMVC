@@ -11,5 +11,7 @@ public class ApplicationUser : IdentityUser
     public int? SchoolClassId { get; set; }
     
     [ForeignKey(("SchoolClassId"))]
-    public SchoolClass SchoolClass { get; set; }
+    public SchoolClass? SchoolClass { get; set; }
+    
+    public ICollection<Subject> TaughtSubjects { get; set; } = new List<Subject>();
 }

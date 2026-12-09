@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using DziennikSzkolnyMVC.Data;
 using DziennikSzkolnyMVC.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 
 namespace DziennikSzkolnyMVC.Controllers
 {
@@ -15,10 +16,12 @@ namespace DziennikSzkolnyMVC.Controllers
     public class SubjectsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public SubjectsController(ApplicationDbContext context)
+        public SubjectsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // GET: Subjects
@@ -41,6 +44,13 @@ namespace DziennikSzkolnyMVC.Controllers
             {
                 return NotFound();
             }
+
+            var teachers = await _userManager.GetUsersInRoleAsync("Nauczyciel");
+            ViewBag.Teachers = teachers
+                .Where(t => subject.Teachers.All(x => x.Id != t.Id))
+                .Select(t => new SelectListItem(
+                    $"{t.FirstName} {t.LastName}", t.Id))
+                .ToList();
 
             return View(subject);
         }
@@ -154,6 +164,46 @@ namespace DziennikSzkolnyMVC.Controllers
         private bool SubjectExists(int id)
         {
             return _context.Subjects.Any(e => e.Id == id);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddTeacher(int subjectId, string? teacherId)
+        {
+            var subject = await _context.Subjects.Include(t => t.Teachers)
+                .FirstOrDefaultAsync(s => s.Id == subjectId);
+
+            if (subject == null)
+            {
+                return NotFound();
+            }
+            
+            var teacher = string.IsNullOrEmpty(teacherId) ? null : await _userManager.FindByIdAsync(teacherId);
+            if (teacher != null && await _userManager.IsInRoleAsync(teacher, "Nauczyciel")
+                                && subject.Teachers.All(t => t.Id != teacher.Id))
+            {
+                subject.Teachers.Add(teacher);
+                await _context.SaveChangesAsync();
+            }
+            
+            return RedirectToAction(nameof(Details), new { id = subjectId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveTeacher(int subjectId, string? teacherId)
+        {
+            var subject = await _context.Subjects.Include(t => t.Teachers)
+                .FirstOrDefaultAsync(s => s.Id == subjectId);
+            var teacher = subject?.Teachers.FirstOrDefault(t => t.Id == teacherId);
+
+            if (subject != null && teacher != null)
+            {
+                subject.Teachers.Remove(teacher);
+                await _context.SaveChangesAsync();
+            }
+            
+            return RedirectToAction(nameof(Details), new { id = subjectId });
         }
     }
 }

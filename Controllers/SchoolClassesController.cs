@@ -10,6 +10,7 @@ using DziennikSzkolnyMVC.Models;
 using DziennikSzkolnyMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.CodeAnalysis.Scripting.Hosting;
 
 namespace DziennikSzkolnyMVC.Controllers
 {
@@ -105,7 +106,15 @@ namespace DziennikSzkolnyMVC.Controllers
             {
                 try
                 {
-                    _context.Update(schoolClass);
+                    var existing = await _context.SchoolClasses.FindAsync(id);
+                    if (existing == null)
+                    {
+                        return NotFound();
+                    }
+
+                    existing.Name = schoolClass.Name;
+                    existing.SchoolYear = schoolClass.SchoolYear;
+                    
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
@@ -121,6 +130,7 @@ namespace DziennikSzkolnyMVC.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+            
             return View(schoolClass);
         }
 
@@ -147,7 +157,9 @@ namespace DziennikSzkolnyMVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var schoolClass = await _context.SchoolClasses.FindAsync(id);
+            var schoolClass = await _context.SchoolClasses
+                .Include(s => s.Students)
+                .FirstOrDefaultAsync(m => m.Id == id);
             if (schoolClass != null)
             {
                 _context.SchoolClasses.Remove(schoolClass);
@@ -316,6 +328,55 @@ namespace DziennikSzkolnyMVC.Controllers
             }
             
             return RedirectToAction(nameof(ManageSubjects), new {id = classId});
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetTutor(int classId, string? tutorId)
+        {
+            var schoolClass = await _context.SchoolClasses.FindAsync(classId);
+            if (schoolClass == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrEmpty(tutorId))
+            {
+                schoolClass.TutorId = null;
+            }
+            else
+            {
+                var teacher = await _userManager.FindByIdAsync(tutorId);
+                if (teacher == null || !await _userManager.IsInRoleAsync(teacher, "Nauczyciel"))
+                {
+                    return BadRequest();
+                }
+                schoolClass.TutorId = teacher.Id;
+            }
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Details), new {id = classId});
+        }
+
+        public async Task<IActionResult> ManageTutor(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var schoolClass = await _context.SchoolClasses.FindAsync(id);
+            if (schoolClass == null)
+            {
+                return NotFound();
+            }
+
+            var teachers = await _userManager.GetUsersInRoleAsync("Nauczyciel");
+            ViewBag.Teachers = teachers
+                .Select(t => new SelectListItem($"{t.FirstName} {t.LastName}", t.Id))
+                .ToList();
+            
+            return View(schoolClass);
         }
     }
 }
