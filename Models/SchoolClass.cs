@@ -14,7 +14,7 @@ public class SchoolClass
     public string SchoolYear { get; set; } = string.Empty;
     
     public string? TutorId { get; set; }
-    public ApplicationUser Tutor { get; set; }
+    public ApplicationUser? Tutor { get; set; }
 
     public ICollection<Subject> Subjects { get; set; } = new List<Subject>();
     public ICollection<ApplicationUser> Students { get; set; } = new List<ApplicationUser>();

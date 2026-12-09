@@ -43,6 +43,7 @@ namespace DziennikSzkolnyMVC.Controllers
             var schoolClass = await _context.SchoolClasses
                 .Include(s => s.Students)
                 .Include(s => s.Subjects)
+                .Include(t => t.Tutor)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (schoolClass == null)
             {
