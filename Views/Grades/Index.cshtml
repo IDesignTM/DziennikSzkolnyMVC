@@ -1,0 +1,27 @@
+@model List<DziennikSzkolnyMVC.ViewModels.TeacherClassSubjectItem>
+@{
+    ViewData["Title"] = "Oceny";
+}
+
+<h2>Moje przedmioty i klasy</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nie jesteś jeszcze przypisany do żadnego przedmiotu w żadnej klasie.</div>
+}
+else
+{
+    <table class="table col-md-6">
+        <thead><tr><th>Klasa</th><th>Przedmiot</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ClassName</td>
+                <td>@item.SubjectName</td>
+                <td><a asp-action="Students" asp-route-classId="@item.ClassId" asp-route-subjectId="@item.SubjectId">Oceny</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

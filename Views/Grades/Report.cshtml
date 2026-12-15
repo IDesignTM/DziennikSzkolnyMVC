@@ -1,0 +1,81 @@
+@model DziennikSzkolnyMVC.ViewModels.ReportViewModel
+@using DziennikSzkolnyMVC.ViewModels
+@{
+    ViewData["Title"] = "Zestawienie ocen";
+}
+
+<h2>Zestawienie ocen</h2>
+
+<form method="get" class="row g-2 mb-4">
+    @if (Model.IsTeacher)
+    {
+        <div class="col-md-3">
+            <label class="form-label">Uczeń</label>
+            <select name="studentId" class="form-select" asp-items="Model.Students" asp-for="StudentId">
+                <option value="">-- wszyscy --</option>
+            </select>
+        </div>
+    }
+    <div class="col-md-3">
+        <label class="form-label">Przedmiot</label>
+        <select name="subjectId" class="form-select" asp-items="Model.Subjects" asp-for="SubjectId">
+            <option value="">-- wszystkie --</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Od</label>
+        <input type="date" name="from" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Do</label>
+        <input type="date" name="to" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Pokaż</button>
+    </div>
+</form>
+
+@if (!Model.Grades.Any())
+{
+    <div class="alert alert-info">Brak ocen dla wybranych kryteriów.</div>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+        <tr>
+            @if (Model.IsTeacher) { <th>Uczeń</th> }
+            <th>Przedmiot</th>
+            <th>Ocena</th>
+            <th>Waga</th>
+            <th>Opis</th>
+            <th>Data</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var g in Model.Grades)
+        {
+            <tr>
+                @if (Model.IsTeacher) { <td>@g.Student?.FirstName @g.Student?.LastName</td> }
+                <td>@g.Subject?.Name</td>
+                <td>@g.Value</td>
+                <td>@g.Weight</td>
+                <td>@g.Description</td>
+                <td>@g.CreatedAt.ToString("dd.MM.yyyy")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <h5>Średnie ważone</h5>
+    <ul>
+        @foreach (var group in Model.Grades.GroupBy(g => new { g.StudentId, g.SubjectId }))
+        {
+            var first = group.First();
+            <li>
+                @if (Model.IsTeacher) { <text>@first.Student?.FirstName @first.Student?.LastName, </text> }
+                @first.Subject?.Name: <strong>@GradeStats.Average(group)?.ToString("0.00")</strong>
+            </li>
+        }
+    </ul>
+}

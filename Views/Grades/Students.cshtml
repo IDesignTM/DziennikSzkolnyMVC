@@ -1,0 +1,49 @@
+@model DziennikSzkolnyMVC.ViewModels.StudentsGradesViewModel
+@{
+    ViewData["Title"] = "Oceny";
+}
+
+<h2>@Model.SubjectName, klasa @Model.ClassName</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<p class="text-muted">Kliknij ocenę, aby ją usunąć. Po najechaniu zobaczysz wagę, opis i datę.</p>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>Uczeń</th>
+        <th>Oceny</th>
+        <th>Średnia ważona</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var row in Model.Rows)
+    {
+        <tr>
+            <td>@row.Student.FirstName @row.Student.LastName</td>
+            <td>
+                @foreach (var g in row.Grades)
+                {
+                    var tip = $"{g.Description} (waga {g.Weight}, {g.CreatedAt:dd.MM.yyyy})";
+                    <form asp-action="DeleteGrade" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@g.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="@tip"
+                                onclick="return confirm('Usunąć tę ocenę?');">@g.Value</button>
+                    </form>
+                }
+            </td>
+            <td>@(row.Average?.ToString("0.00") ?? "-")</td>
+            <td>
+                <a asp-action="Add" asp-route-studentId="@row.Student.Id" asp-route-subjectId="@Model.SubjectId">Dodaj ocenę</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<a asp-action="Index">Powrót</a>

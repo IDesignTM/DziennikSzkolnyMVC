@@ -35,6 +35,21 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="SchoolClasses" asp-action="Index">Klasy</a>
                             </li>
                         }
+                        @if (User.IsInRole("Nauczyciel"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Grades" asp-action="Index">Oceny</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Grades" asp-action="Report">Zestawienie</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Uczen"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Grades" asp-action="Report">Moje oceny</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Profile" asp-action="Edit">Mój profil</a>
                         </li>
