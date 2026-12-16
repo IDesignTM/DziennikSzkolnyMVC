@@ -64,4 +64,5 @@ public class ReportViewModel
     public DateTime? From { get; set; }
     public DateTime? To { get; set; }
     public List<Grade> Grades { get; set; } = new();
+    public bool ShowStudents { get; set; }
 }

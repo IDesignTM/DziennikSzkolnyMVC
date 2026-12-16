@@ -73,6 +73,9 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ParentId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("TEXT");
 
@@ -103,6 +106,8 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("SchoolClassId");
 
@@ -354,9 +359,16 @@ namespace DziennikSzkolnyMVC.Data.Migrations
 
             modelBuilder.Entity("DziennikSzkolnyMVC.Models.ApplicationUser", b =>
                 {
+                    b.HasOne("DziennikSzkolnyMVC.Models.ApplicationUser", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("DziennikSzkolnyMVC.Models.SchoolClass", "SchoolClass")
                         .WithMany("Students")
                         .HasForeignKey("SchoolClassId");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("SchoolClass");
                 });
@@ -462,6 +474,11 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                         .HasForeignKey("SubjectsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DziennikSzkolnyMVC.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("DziennikSzkolnyMVC.Models.SchoolClass", b =>

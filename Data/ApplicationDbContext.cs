@@ -41,5 +41,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(t => t.TutorId)
             .OnDelete(DeleteBehavior.SetNull);
+        
+        modelBuilder.Entity<ApplicationUser>()
+            .HasOne(u => u.Parent)
+            .WithMany(p => p.Children)
+            .HasForeignKey(u => u.ParentId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

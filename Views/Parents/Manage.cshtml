@@ -1,0 +1,62 @@
+@model DziennikSzkolnyMVC.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Dzieci rodzica";
+    var children = (List<DziennikSzkolnyMVC.Models.ApplicationUser>)ViewBag.Children;
+    var available = (List<SelectListItem>)ViewBag.Available;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dzieci: @Model.FirstName @Model.LastName</h2>
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <h5>Przypisz ucznia</h5>
+        @if (!available.Any())
+        {
+            <div class="alert alert-info">Brak uczniów bez przypisanego rodzica.</div>
+        }
+        else
+        {
+            <form asp-action="AddChild" method="post">
+                <input type="hidden" name="parentId" value="@Model.Id" />
+                <select name="studentId" class="form-select mb-3" asp-items="available">
+                    <option value="">-- wybierz ucznia --</option>
+                </select>
+                <button type="submit" class="btn btn-success w-100">Dodaj</button>
+            </form>
+        }
+    </div>
+
+    <div class="col-md-7">
+        <h5>Przypisane dzieci (@children.Count)</h5>
+        @if (!children.Any())
+        {
+            <p class="text-muted">Brak przypisanych dzieci.</p>
+        }
+        else
+        {
+            <table class="table table-hover">
+                <thead><tr><th>Imię i nazwisko</th><th>Klasa</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var c in children)
+                {
+                    <tr>
+                        <td>@c.FirstName @c.LastName</td>
+                        <td>@(c.SchoolClass?.Name ?? "-")</td>
+                        <td class="text-end">
+                            <form asp-action="RemoveChild" method="post" class="d-inline">
+                                <input type="hidden" name="parentId" value="@Model.Id" />
+                                <input type="hidden" name="studentId" value="@c.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Odpiąć to dziecko od rodzica?');">Usuń</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

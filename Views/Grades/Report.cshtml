@@ -7,7 +7,7 @@
 <h2>Zestawienie ocen</h2>
 
 <form method="get" class="row g-2 mb-4">
-    @if (Model.IsTeacher)
+    @if (Model.ShowStudents)
     {
         <div class="col-md-3">
             <label class="form-label">Uczeń</label>
@@ -44,7 +44,7 @@ else
     <table class="table table-sm">
         <thead>
         <tr>
-            @if (Model.IsTeacher) { <th>Uczeń</th> }
+            @if (Model.ShowStudents) { <th>Uczeń</th> }
             <th>Przedmiot</th>
             <th>Ocena</th>
             <th>Waga</th>
@@ -56,7 +56,7 @@ else
         @foreach (var g in Model.Grades)
         {
             <tr>
-                @if (Model.IsTeacher) { <td>@g.Student?.FirstName @g.Student?.LastName</td> }
+                @if (Model.ShowStudents) { <td>@g.Student?.FirstName @g.Student?.LastName</td> }
                 <td>@g.Subject?.Name</td>
                 <td>@g.Value</td>
                 <td>@g.Weight</td>
@@ -73,7 +73,7 @@ else
         {
             var first = group.First();
             <li>
-                @if (Model.IsTeacher) { <text>@first.Student?.FirstName @first.Student?.LastName, </text> }
+                @if (Model.ShowStudents) { <text>@first.Student?.FirstName @first.Student?.LastName, </text> }
                 @first.Subject?.Name: <strong>@GradeStats.Average(group)?.ToString("0.00")</strong>
             </li>
         }

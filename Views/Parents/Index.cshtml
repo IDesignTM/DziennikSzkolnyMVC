@@ -1,0 +1,29 @@
+@model List<DziennikSzkolnyMVC.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Rodzice";
+    var counts = (Dictionary<string, int>)ViewBag.ChildCounts;
+}
+
+<h2>Rodzice</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Brak kont z rolą Rodzic. Zarejestruj nowe konto z tą rolą.</div>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Imię i nazwisko</th><th>Email</th><th>Dzieci</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.FirstName @p.LastName</td>
+                <td>@p.Email</td>
+                <td>@counts.GetValueOrDefault(p.Id)</td>
+                <td><a asp-action="Manage" asp-route-id="@p.Id">Zarządzaj dziećmi</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

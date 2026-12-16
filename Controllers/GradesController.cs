@@ -146,12 +146,13 @@ public class GradesController : Controller
         return RedirectToAction(nameof(Students), new { classId, subjectId });
     }
     
-    [Authorize(Roles = "Nauczyciel,Uczen")]
+    [Authorize(Roles = "Nauczyciel,Uczen,Rodzic")]
     public async Task<IActionResult> Report(string? studentId, int? subjectId, DateTime? from, DateTime? to)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
         var isTeacher = User.IsInRole("Nauczyciel");
+        var isParent = User.IsInRole("Rodzic");
 
         List<Subject> subjects;
         List<ApplicationUser> students;
@@ -166,6 +167,21 @@ public class GradesController : Controller
             students = await _context.Users
                 .Where(u => u.SchoolClassId != null && classIds.Contains(u.SchoolClassId.Value))
                 .OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
+                .ToListAsync();
+        }
+        else if (isParent)
+        {
+            students = await _context.Users
+                .Where(u => u.ParentId == user.Id)
+                .OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
+                .ToListAsync();
+            var classIds = students
+                .Where(s => s.SchoolClassId != null)
+                .Select(s => s.SchoolClassId!.Value)
+                .Distinct().ToList();
+            subjects = await _context.Subjects
+                .Where(s => s.SchoolClasses.Any(c => classIds.Contains(c.Id)))
+                .OrderBy(s => s.Name)
                 .ToListAsync();
         }
         else
@@ -204,6 +220,7 @@ public class GradesController : Controller
         var model = new ReportViewModel
         {
             IsTeacher = isTeacher,
+            ShowStudents = isTeacher || isParent,
             StudentId = studentId,
             SubjectId = subjectId,
             From = from,
