@@ -1,0 +1,41 @@
+@model DziennikSzkolnyMVC.ViewModels.AnnouncementViewModel
+@{
+    ViewData["Title"] = "Nowe ogłoszenie";
+    var classes = (List<SelectListItem>)ViewBag.Classes;
+}
+
+<h2>Nowe ogłoszenie</h2>
+
+@if (!classes.Any())
+{
+    <div class="alert alert-info">Nie jesteś wychowawcą żadnej klasy, więc nie możesz dodawać ogłoszeń.</div>
+}
+else
+{
+    <form asp-action="Create" method="post" class="col-md-6">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="SchoolClassId" class="form-label"></label>
+            <select asp-for="SchoolClassId" asp-items="classes" class="form-select">
+                <option value="">-- wybierz klasę --</option>
+            </select>
+            <span asp-validation-for="SchoolClassId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label"></label>
+            <textarea asp-for="Content" class="form-control" rows="6"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Opublikuj</button>
+        <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

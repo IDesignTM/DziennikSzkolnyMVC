@@ -1,8 +1,32 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<DziennikSzkolnyMVC.Models.Announcement>
+@{
+    ViewData["Title"] = "Strona główna";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1 class="display-5 mb-4">Dziennik szkolny</h1>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <p>Zaloguj się, aby zobaczyć ogłoszenia i oceny.</p>
+}
+else
+{
+    <h4>Ogłoszenia</h4>
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Brak ogłoszeń.</p>
+    }
+    @foreach (var a in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">@a.Title</h5>
+                <h6 class="card-subtitle mb-2 text-muted">
+                    Klasa @a.SchoolClass?.Name, @a.Author?.FirstName @a.Author?.LastName,
+                    @a.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                </h6>
+                <p class="card-text" style="white-space: pre-line">@a.Content</p>
+            </div>
+        </div>
+    }
+}

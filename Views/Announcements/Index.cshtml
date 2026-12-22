@@ -1,0 +1,39 @@
+@model List<DziennikSzkolnyMVC.Models.Announcement>
+@{
+    ViewData["Title"] = "Ogłoszenia";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Ogłoszenia mojej klasy</h2>
+    <a asp-action="Create" class="btn btn-primary">Nowe ogłoszenie</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (!(bool)ViewBag.HasClasses)
+{
+    <div class="alert alert-info">Nie jesteś wychowawcą żadnej klasy. Administrator może cię przypisać w szczegółach klasy.</div>
+}
+else if (!Model.Any())
+{
+    <p class="text-muted">Nie dodano jeszcze żadnych ogłoszeń.</p>
+}
+
+@foreach (var a in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@a.Title</h5>
+            <h6 class="card-subtitle mb-2 text-muted">Klasa @a.SchoolClass?.Name, @a.CreatedAt.ToString("dd.MM.yyyy HH:mm")</h6>
+            <p class="card-text" style="white-space: pre-line">@a.Content</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@a.Id" />
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Usunąć to ogłoszenie?');">Usuń</button>
+            </form>
+        </div>
+    </div>
+}

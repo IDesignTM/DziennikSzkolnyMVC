@@ -32,6 +32,39 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                     b.ToTable("ApplicationUserSubject");
                 });
 
+            modelBuilder.Entity("DziennikSzkolnyMVC.Models.Announcement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SchoolClassId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("SchoolClassId");
+
+                    b.ToTable("Announcements");
+                });
+
             modelBuilder.Entity("DziennikSzkolnyMVC.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -355,6 +388,25 @@ namespace DziennikSzkolnyMVC.Data.Migrations
                         .HasForeignKey("TeachersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DziennikSzkolnyMVC.Models.Announcement", b =>
+                {
+                    b.HasOne("DziennikSzkolnyMVC.Models.ApplicationUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DziennikSzkolnyMVC.Models.SchoolClass", "SchoolClass")
+                        .WithMany()
+                        .HasForeignKey("SchoolClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+
+                    b.Navigation("SchoolClass");
                 });
 
             modelBuilder.Entity("DziennikSzkolnyMVC.Models.ApplicationUser", b =>
