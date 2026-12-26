@@ -12,4 +12,6 @@ public class Subject
     
     public ICollection<SchoolClass> SchoolClasses { get; set; } = new List<SchoolClass>();
     public ICollection<ApplicationUser> Teachers { get; set; } = new List<ApplicationUser>();
+    
+    public string? Curriculum { get; set; }
 }

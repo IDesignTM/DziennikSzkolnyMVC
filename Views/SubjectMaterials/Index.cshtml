@@ -1,0 +1,20 @@
+@model List<DziennikSzkolnyMVC.Models.Subject>
+@{
+    ViewData["Title"] = "Materiały";
+}
+
+<h2>Materiały z przedmiotów</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Brak przedmiotów do wyświetlenia.</div>
+}
+else
+{
+    <div class="list-group col-md-5">
+        @foreach (var s in Model)
+        {
+            <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@s.Id">@s.Name</a>
+        }
+    </div>
+}

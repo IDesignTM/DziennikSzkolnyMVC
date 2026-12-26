@@ -110,8 +110,12 @@ namespace DziennikSzkolnyMVC.Controllers
             {
                 try
                 {
-                    _context.Update(subject);
-                    await _context.SaveChangesAsync();
+                    var existing = await _context.Subjects.FindAsync(id);
+                    if (existing == null)
+                    {
+                        return NotFound();
+                    }
+                    existing.Name = subject.Name;
                 }
                 catch (DbUpdateConcurrencyException)
                 {

@@ -15,6 +15,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Subject> Subjects { get; set; }
     public DbSet<Grade> Grades { get; set; }
     public DbSet<Announcement> Announcements { get; set; }
+    public DbSet<SubjectFile> SubjectFiles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -53,6 +54,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(a => a.Author)
             .WithMany()
             .HasForeignKey(a => a.AuthorId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        modelBuilder.Entity<SubjectFile>()
+            .HasOne(f => f.Uploader)
+            .WithMany()
+            .HasForeignKey(f => f.UploaderId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

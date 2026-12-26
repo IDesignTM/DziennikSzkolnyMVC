@@ -62,6 +62,12 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Grades" asp-action="Report">Oceny dzieci</a>
                             </li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="SubjectMaterials" asp-action="Index">Materiały</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Profile" asp-action="Edit">Mój profil</a>
                         </li>

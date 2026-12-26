@@ -1,0 +1,87 @@
+@model DziennikSzkolnyMVC.ViewModels.SubjectMaterialsViewModel
+@{
+    ViewData["Title"] = $"Materiały: {Model.Subject.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Subject.Name</h2>
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<h4>Treści kształcenia</h4>
+@if (Model.CanEdit)
+{
+    <form asp-action="SaveCurriculum" method="post" class="mb-4">
+        <input type="hidden" name="subjectId" value="@Model.Subject.Id" />
+        <textarea name="curriculum" class="form-control mb-2" rows="8" maxlength="8000">@Model.Subject.Curriculum</textarea>
+        <button type="submit" class="btn btn-primary">Zapisz</button>
+    </form>
+}
+else if (string.IsNullOrWhiteSpace(Model.Subject.Curriculum))
+{
+    <p class="text-muted">Nauczyciel nie dodał jeszcze treści kształcenia.</p>
+}
+else
+{
+    <p style="white-space: pre-line">@Model.Subject.Curriculum</p>
+}
+
+<h4 class="mt-4">Pliki</h4>
+@if (!Model.Files.Any())
+{
+    <p class="text-muted">Brak plików.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+        <tr>
+            <th>Nazwa</th>
+            <th>Rozmiar</th>
+            <th>Dodano</th>
+            <th>Autor</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var f in Model.Files)
+        {
+            <tr>
+                <td><a asp-action="Download" asp-route-id="@f.Id">@f.FileName</a></td>
+                <td>@((f.Size / 1024.0).ToString("0")) KB</td>
+                <td>@f.UploadedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@f.Uploader?.FirstName @f.Uploader?.LastName</td>
+                <td class="text-end">
+                    @if (Model.CanEdit)
+                    {
+                        <form asp-action="DeleteFile" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@f.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Usunąć ten plik?');">Usuń</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (Model.CanEdit)
+{
+    <form asp-action="Upload" method="post" enctype="multipart/form-data" class="col-md-6 mt-3">
+        <input type="hidden" name="subjectId" value="@Model.Subject.Id" />
+        <label class="form-label">Dodaj plik (maks. 10 MB)</label>
+        <input type="file" name="file" class="form-control mb-2" />
+        <button type="submit" class="btn btn-success">Wyślij</button>
+    </form>
+}
